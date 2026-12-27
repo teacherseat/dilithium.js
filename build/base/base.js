@@ -33,6 +33,10 @@ var Base = /*#__PURE__*/function () {
     key: "$on",
     value: function $on(name, fun) {
       var opts = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+      if (typeof fun !== 'function') {
+        console.error("[dilithium] ".concat(this.constructor.name, ": the handler for the event '").concat(name, "' is not a function"));
+        return;
+      }
       return (0, _events.$register)(this._scope, name, fun);
     }
   }, {
@@ -51,7 +55,11 @@ var Base = /*#__PURE__*/function () {
       ref = this.events;
       for (name in ref) {
         func = ref[name];
-        this.$on(name, this[func]);
+        if (typeof this[func] === 'function') {
+          this.$on(name, this[func]);
+        } else {
+          console.error("[dilithium] ".concat(this.constructor.name, ": the event '").concat(name, "' expects a method called '").concat(func, "', but there isn't one"));
+        }
       }
       return true;
     }

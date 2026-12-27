@@ -1,6 +1,6 @@
 import * as m from 'mithril'
 
-import { $broadcast } from './../events/events.js'
+import { $broadcast, report_error } from './../events/events.js'
 
 parameter_name = (root)->
 
@@ -45,6 +45,14 @@ request_wrap = (method)=>
   (url, data, iso_path)=>
     ApiBase._request iso_path, method, url, undefined, data, undefined, undefined
 
+# An error thrown by a callback is a bug in the callback, not a failed request
+call = (callback, args...)->
+  return unless typeof callback is 'function'
+  try
+    callback args...
+  catch err
+    report_error err
+
 # namespace - can either be a function or a string
 export class ApiBase
   get    : request_wrap 'GET'
@@ -76,13 +84,13 @@ export class ApiBase
 
       ev_success = (data)->
         $broadcast iso_path, data, attrs unless iso_pathless
-        success(data,attrs) if typeof success is 'function'
+        call success, data, attrs
         resolve data
 
       ev_error = (code,data)->
         response =  {code: code, response: data}
         $broadcast "#{iso_path}#err", response, attrs unless iso_pathless
-        error(response,attrs) if typeof error is 'function'
+        call error, response, attrs
         resolve 'api_error'
 
       if has_attached_file(data)
@@ -95,7 +103,7 @@ export class ApiBase
           body      : form_data
           serialize : serialize
           headers   : headers_attrs
-        m.request(attrs).then(ev_success,ev_error).catch((e)=> ev_error '502', e)
+        m.request(attrs).then(ev_success,ev_error)
       else
         attrs =
           method : method
@@ -112,7 +120,7 @@ export class ApiBase
             data: JSON.parse(xhr.responseText)
           response = extract(response) if extract
           return response
-        m.request(attrs).then(ev_request).catch((e)=> ev_error '502', e)
+        m.request(attrs).then(ev_request,(e)=> ev_error '502', e)
 
 
   _extract_id:(model)=>

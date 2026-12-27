@@ -8,6 +8,9 @@ export class Base
   # register events and bind to instance methods
   # eg. @$on 'users/index', @success
   $on: (name,fun,opts={})=>
+    unless typeof fun is 'function'
+      console.error "[dilithium] #{@constructor.name}: the handler for the event '#{name}' is not a function"
+      return
     $register @_scope, name, fun
   $off:(name)=>
     $deregister @_scope, name
@@ -15,7 +18,10 @@ export class Base
     return unless vnode
     @_scope = @scope()
     for name,func of @events
-      @$on name, @[func]
+      if typeof @[func] is 'function'
+        @$on name, @[func]
+      else
+        console.error "[dilithium] #{@constructor.name}: the event '#{name}' expects a method called '#{func}', but there isn't one"
     return true
   onremove:(vnode)=>
     # remove events

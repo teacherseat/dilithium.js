@@ -67,6 +67,15 @@ cake compile
 The compiled code will output to the `build` directory
 
 
+## How to Test
+
+The tests run against the `build` directory, so compile first:
+
+```sh
+npm run build
+npm test
+```
+
 ## How to specify local package for development
 
 

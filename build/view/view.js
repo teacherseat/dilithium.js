@@ -79,6 +79,7 @@ var View = /*#__PURE__*/function (_Base) {
     key: "onremove",
     value: function onremove(vnode) {
       boundMethodCheck(this, View);
+      _get(_getPrototypeOf(View.prototype), "onremove", this).call(this, vnode);
       document.body.removeAttribute('location');
       return document.body.removeAttribute('view');
     }
