@@ -24,6 +24,7 @@ export class View extends Base
   # success is where you would assign the return data
   # if you had made an api call
   onremove:(vnode)=>
+    super(vnode)
     document.body.removeAttribute('location')
     document.body.removeAttribute('view')
   err:(err)=>

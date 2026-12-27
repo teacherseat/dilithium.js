@@ -1,16 +1,20 @@
 import { Base } from './../base/base.js'
 import { Util } from './../util/util.js'
 
-RenderUndefined = (message,component,scope)->
-   this.message   = message
-   this.component = component
-   this.scope     = scope
+class RenderUndefined extends Error
+  constructor:(message,component,scope)->
+    super "#{component}: #{message}"
+    @name      = 'RenderUndefined'
+    @component = component
+    @scope     = scope
 
-ExpectedComponentAttributes = (message,attribute,component,scope)->
-   this.message   = message
-   this.attribute = attribute
-   this.component = component
-   this.scope     = scope
+class ExpectedComponentAttributes extends Error
+  constructor:(message,attribute,component,scope)->
+    super "#{component}: #{message}: #{attribute}"
+    @name      = 'ExpectedComponentAttributes'
+    @attribute = attribute
+    @component = component
+    @scope     = scope
 
 export class Component extends Base
   constructor:(args)->
